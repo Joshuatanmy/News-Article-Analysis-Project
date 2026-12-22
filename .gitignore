@@ -53,7 +53,10 @@ coverage.xml
 *.py,cover
 .hypothesis/
 .pytest_cache/
-cover/
+cover/s
+tests/
+testData/
+.testData/
 
 # Translations
 *.mo
@@ -174,3 +177,4 @@ poetry.toml
 pyrightconfig.json
 
 # End of https://www.toptal.com/developers/gitignore/api/python
+articles/articles/__pycache__/settings.cpython-313.pyc

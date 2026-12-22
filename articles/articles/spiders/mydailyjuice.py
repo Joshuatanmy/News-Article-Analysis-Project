@@ -7,7 +7,7 @@ class MydailyjuiceSpider(scrapy.Spider):
     allowed_domains = ["mydailyjuice.my"]
     start_urls = ["https://mydailyjuice.my/"]
 
-    def start_requests(self):
+    async def start_requests(self):
         for url in self.start_urls:
             yield scrapy.Request(
                 url, callback=self.parse, errback=self.log_error
@@ -16,9 +16,9 @@ class MydailyjuiceSpider(scrapy.Spider):
     def parse(self, response):
         """
         @url https://mydailyjuice.my/
-        @returns items 20 20
-        @returns request 1 50
-        @scrapes url title price
+        @returns items 600 1000
+        @returns request 1 70
+        @scrapes url title author date body tag
         """
 
         for article in response.css("div.dt-col-sm-6"):
@@ -30,7 +30,7 @@ class MydailyjuiceSpider(scrapy.Spider):
             article_url = item["url"]
             self.logger.info("Extracted article: %s, URL: %s", item["title"], article_url)
             if article_url:
-                yield response.follow(url=article_url, callback=self.parse_article, meta={"item": item})
+                yield response.follow(url=article_url, callback=self.parse_article, meta={"item": item}, errback=self.log_error)
 
         next_page = response.css("div.nav-links > a.next.page-numbers::attr(href)").get()
         if next_page:
@@ -47,7 +47,7 @@ class MydailyjuiceSpider(scrapy.Spider):
         item["tag"] = response.css('div.post-header > ul > li:nth-child(2) > a[rel="category tag"]::text').getall()
         item["date"] = response.css("div.post-header > ul > li:nth-child(3)::text").get()
         
-        return item
+        yield item
 
     def log_error(self, failure):
         self.logger.error(repr(failure))
