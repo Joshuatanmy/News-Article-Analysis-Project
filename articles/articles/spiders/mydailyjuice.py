@@ -30,7 +30,7 @@ class MydailyjuiceSpider(scrapy.Spider):
             article_url = item["url"]
             self.logger.info("Extracted article: %s, URL: %s", item["title"], article_url)
             if article_url:
-                response.follow(url=article_url, callback=self.parse_article, meta={"item": item})
+                yield response.follow(url=article_url, callback=self.parse_article, meta={"item": item})
 
         next_page = response.css("div.nav-links > a.next.page-numbers::attr(href)").get()
         if next_page:
@@ -46,10 +46,8 @@ class MydailyjuiceSpider(scrapy.Spider):
         item["body"] = response.css('div[class="clearfix"] > p::text, div[class="clearfix"] > a::attr(href)').getall()
         item["tag"] = response.css('div.post-header > ul > li:nth-child(2) > a[rel="category tag"]::text').getall()
         item["date"] = response.css("div.post-header > ul > li:nth-child(3)::text").get()
-
-        print(f"Extracted article details: Title: {item['title']}, URL: {item['url']}, Author: {item['author']}, Date: {item['date']}, Tags: {item['tag']}, Body: {item['body']}")
         
-        yield item
+        return item
 
     def log_error(self, failure):
         self.logger.error(repr(failure))

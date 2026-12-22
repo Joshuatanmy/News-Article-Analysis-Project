@@ -10,9 +10,9 @@ import pymongo
 from itemadapter import ItemAdapter
 from scrapy.exceptions import DropItem
 
-class ArticlesPipeline:
-    def process_item(self, item):
-        return item
+# class ArticlesPipeline:
+#     def process_item(self, item):
+#         return item
 
 class MongoPipeline:
 
@@ -21,8 +21,6 @@ class MongoPipeline:
     def __init__(self, mongo_uri, mongo_db):
         self.mongo_uri = mongo_uri
         self.mongo_db = mongo_db
-        print("Initializing MongoPipeline with URI:", mongo_uri, "and DB:", mongo_db)
-
 
     @classmethod
     def from_crawler(cls, crawler):
@@ -42,7 +40,6 @@ class MongoPipeline:
         item_id = self.compute_item_id(item)
         item_dict = ItemAdapter(item).asdict()
 
-        self.logger.info(f"Processing item with ID: {item_id}")
 
         self.db[self.COLLECTION_NAME].update_one(
             filter={"_id": item_id},
@@ -51,15 +48,6 @@ class MongoPipeline:
         )
 
         return item
-
-    # def process_item(self, item, spider):
-    #     item_id = self.compute_item_id(item)
-    #     if self.db[self.COLLECTION_NAME].find_one({"_id": item_id}):
-    #         raise DropItem(f'Duplicate item found: {item}')
-    #     else:
-    #         item['_id'] = item_id
-    #         self.db[self.COLLECTION_NAME].insert_one(ItemAdapter(item).asdict())
-    #         return item
 
     def compute_item_id(self, item):
         try:
