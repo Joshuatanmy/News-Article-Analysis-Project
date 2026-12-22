@@ -96,5 +96,6 @@ load_dotenv()
 MONGO_URI = os.getenv("DATABASE_CONNECTION_STRING")
 MONGO_DATABASE = os.getenv("DATABASE_NAME")
 
-LOG_LEVEL = "WARNING"
-LOG_FILE = "book_scraper.log"
+# LOG_LEVEL = "WARNING"
+LOG_LEVEL = "INFO"
+LOG_FILE = "articles_scraper.log"

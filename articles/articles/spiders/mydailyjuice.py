@@ -7,7 +7,20 @@ class MydailyjuiceSpider(scrapy.Spider):
     allowed_domains = ["mydailyjuice.my"]
     start_urls = ["https://mydailyjuice.my/"]
 
+    def start_requests(self):
+        for url in self.start_urls:
+            yield scrapy.Request(
+                url, callback=self.parse, errback=self.log_error
+            )
+
     def parse(self, response):
+        """
+        @url https://mydailyjuice.my/
+        @returns items 20 20
+        @returns request 1 50
+        @scrapes url title price
+        """
+
         for article in response.css("div.dt-col-sm-6"):
             item = ArticlesItem()
             item["title"] = article.css("h6 > a::text").get()
@@ -25,7 +38,7 @@ class MydailyjuiceSpider(scrapy.Spider):
             self.logger.info(
                 f"Navigating to next page with URL {next_page_url}."
             )
-            yield scrapy.Request(url=next_page_url, callback=self.parse)#, errback=self.log_error
+            yield scrapy.Request(url=next_page_url, callback=self.parse, errback=self.log_error)
 
 
     def parse_article(self, response):
@@ -33,5 +46,10 @@ class MydailyjuiceSpider(scrapy.Spider):
         item["body"] = response.css('div[class="clearfix"] > p::text, div[class="clearfix"] > a::attr(href)').getall()
         item["tag"] = response.css('div.post-header > ul > li:nth-child(2) > a[rel="category tag"]::text').getall()
         item["date"] = response.css("div.post-header > ul > li:nth-child(3)::text").get()
+
+        print(f"Extracted article details: Title: {item['title']}, URL: {item['url']}, Author: {item['author']}, Date: {item['date']}, Tags: {item['tag']}, Body: {item['body']}")
         
         yield item
+
+    def log_error(self, failure):
+        self.logger.error(repr(failure))

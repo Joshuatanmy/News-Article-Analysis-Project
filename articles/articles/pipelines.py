@@ -21,6 +21,8 @@ class MongoPipeline:
     def __init__(self, mongo_uri, mongo_db):
         self.mongo_uri = mongo_uri
         self.mongo_db = mongo_db
+        print("Initializing MongoPipeline with URI:", mongo_uri, "and DB:", mongo_db)
+
 
     @classmethod
     def from_crawler(cls, crawler):
@@ -40,6 +42,8 @@ class MongoPipeline:
         item_id = self.compute_item_id(item)
         item_dict = ItemAdapter(item).asdict()
 
+        self.logger.info(f"Processing item with ID: {item_id}")
+
         self.db[self.COLLECTION_NAME].update_one(
             filter={"_id": item_id},
             update={"$set": item_dict},
@@ -58,5 +62,8 @@ class MongoPipeline:
     #         return item
 
     def compute_item_id(self, item):
-        hash_text = item["title"] + item["url"] + item["date"] + item["author"]
+        try:
+            hash_text = item["title"] + item["url"] + item["date"] + item["author"]
+        except KeyError as e:
+            raise ValueError(f"Missing required field for item ID hashing: {e}. Item: {dict(item)}")
         return hashlib.sha256(hash_text.encode('utf-8')).hexdigest()

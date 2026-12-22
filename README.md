@@ -18,3 +18,14 @@ Sentiment analysis of comments on article.
 
 Project Author:
 Joshua Tan Meng Yuan - @joshuatanmy@gmail.com
+
+Tutorial links:
+RealPython - Scrapy web scraping: https://realpython.com/web-scraping-with-scrapy-and-mongodb/#write-a-scrapy-spider  
+RealPython - Web Scraping With Scrapy and MongoDB: https://realpython.com/web-scraping-with-scrapy-and-mongodb/#handle-pagination-and-follow-urls  
+RealPython - Intro to web scraping: https://realpython.com/python-web-scraping-practical-introduction/
+
+
+
+Project tech scope:
+Scrapy for web-scraping.
+MongoDB database for news article storage.
