@@ -23,14 +23,21 @@ class MydailyjuiceSpider(scrapy.Spider):
 
         for article in response.css("div.dt-col-sm-6"):
             item = ArticlesItem()
-            item["title"] = article.css("h6 > a::text").get()
-            item["url"] = article.css("h6 > a::attr(href)").get()
-            item["author"] = article.css("li:nth-child(1) > a > img::attr(alt)").get()
 
-            article_url = item["url"]
-            self.logger.info("Extracted article: %s, URL: %s", item["title"], article_url)
-            if article_url:
-                yield response.follow(url=article_url, callback=self.parse_article, meta={"item": item}, errback=self.log_error)
+            try:
+                item["title"] = article.css("h6 > a::text").get()
+                item["url"] = article.css("h6 > a::attr(href)").get()
+                item["author"] = article.css("li:nth-child(1) > a > img::attr(alt)").get()
+
+                article_url = item["url"]
+                self.logger.info("Extracted article: %s, URL: %s", item["title"], article_url)
+                if article_url:
+                    yield response.follow(url=article_url, callback=self.parse_article, meta={"item": item}, errback=self.log_error)
+                else:
+                    self.logger.warning("Missing URL for article: %s", item["title"])
+            except Exception as e:
+                self.logger.error("Error occurred while parsing article:")
+                yield item
 
         next_page = response.css("div.nav-links > a.next.page-numbers::attr(href)").get()
         if next_page:
@@ -39,6 +46,8 @@ class MydailyjuiceSpider(scrapy.Spider):
                 f"Navigating to next page with URL {next_page_url}."
             )
             yield scrapy.Request(url=next_page_url, callback=self.parse, errback=self.log_error)
+        else:
+            self.logger.info("No next page found. Scraping completed.")
 
 
     def parse_article(self, response):
