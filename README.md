@@ -19,8 +19,8 @@ The planned design separates HTTP routing, out-of-band ingestion, storage/vector
 
 - **Frontend (`frontend/`)**: Vite + React app (`public/` for static assets; `src/` for components like `ScraperTrigger` and `DataDisplayTable` plus API clients).
 - **Backend API (`backend/`)**: FastAPI routes (`routers/`) act as thin controllers, delegating work to `services/` (RSS parsing, scraping orchestration, normalization, embeddings, RAG) and `db/` (MongoDB client).
-- **Scraping Layer (`articles/` or Scrapy project)**: Dedicated spiders, middlewares, and pipelines kept separate from API handlers.
-- **Ingestion Flow**: RSS/Atom feeds (`feedparser`) act as the primary out-of-band ingestion path, with Scrapy HTML scraping as a fallback when feeds are missing or incomplete.
+- **Scraping Layer (`Scraper/`)**: Dedicated Scrapy spiders, middlewares, and pipelines kept separate from API handlers.
+- **RSS Ingestion Layer (`Rss_ingestion/`)**: Out-of-band RSS/Atom feed ingestion (`feedparser`) as the primary source, with `Scraper/` acting as the HTML fallback when feeds are missing or incomplete.
 
 ```text
 .
@@ -38,19 +38,11 @@ The planned design separates HTTP routing, out-of-band ingestion, storage/vector
 │   ├── routers/
 │   ├── services/
 │   └── db/
-└── articles/                     # Scrapy spiders, middleware, and pipelines
+├── Scraper/                     # Scrapy spiders, middleware, and pipelines
+└── Rss_ingestion/               # RSS ingestion layer
 
 ```
 
-## Docker Workflow (In Scope, Deferred)
-
-Containerizing and hosting the backend alongside the frontend remains part of the project scope, staged for after the core pipeline works locally:
-
-1. **Frontend container (`frontend/Dockerfile`)**: Multi-stage build—Node compiles `dist/` with `npm ci` and `npm run build`, then Nginx serves the static bundle (including SPA fallback routing).
-2. **Backend container (`backend/Dockerfile`)**: Python runtime running FastAPI (`uvicorn`) and supporting out-of-band RSS/Scrapy jobs.
-3. **Database service (`mongo`)**: MongoDB container with a persistent volume (`mongo_data`) for documents and vectors.
-4. **Orchestration (`docker-compose.yml`)**: Connects `frontend`, `backend`, and `mongo` on an internal network while keeping secrets and database URIs out of `VITE_*` build arguments.
-5. **Background ingestion**: Run scheduled RSS/Scrapy passes as separate jobs or workers rather than inside synchronous API requests.
 
 ## Current Scope
 
@@ -69,6 +61,14 @@ Containerizing and hosting the backend alongside the frontend remains part of th
 * **Frontend**: Vite + React
 * **Containers (In Scope)**: Docker & Docker Compose (Nginx for static frontend serving, containerized FastAPI backend)
 * **AI / Retrieval**: Embeddings + LLM-backed RAG
+
+## Docker Workflow (In Scope, Deferred)
+
+1. **Frontend container (`frontend/Dockerfile`)**: Multi-stage build—Node compiles `dist/` with `npm ci` and `npm run build`, then Nginx serves the static bundle (including SPA fallback routing).
+2. **Backend container (`backend/Dockerfile`)**: Python runtime running FastAPI (`uvicorn`) and supporting out-of-band jobs.
+3. **Database service (`mongo`)**: MongoDB container with a persistent volume (`mongo_data`) for documents and vectors.
+4. **Orchestration (`docker-compose.yml`)**: Connects `frontend`, `backend`, and `mongo` on an internal network while keeping secrets and database URIs out of `VITE_*` build arguments.
+5. **Background ingestion**: Run scheduled `Rss_ingestion/` passes—and `Scraper/` fallback jobs—as separate workers or commands rather than inside synchronous API requests.
 
 ## Future Expansion
 
