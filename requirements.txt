@@ -1,0 +1,14 @@
+# RSS & scraping
+feedparser>=6.0.14,<7.0.0
+Scrapy>=2.20.0,<3.0.0
+
+# MongoDB Atlas (SRV URIs require dnspython)
+pymongo>=4.20.3,<5.0.0
+dnspython>=2.6.0,<3.0.0
+
+# Backend API (deferred until you build backend/)
+fastapi>=0.115.0,<1.0.0
+uvicorn[standard]>=0.30.0,<1.0.0
+
+# Local config
+python-dotenv>=1.0.0,<2.0.0
